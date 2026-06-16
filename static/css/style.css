@@ -1,0 +1,714 @@
+/* ==========================================================================
+   SOC Copilot Stylesheet - Professional Cybersecurity Dark Console
+   ========================================================================== */
+
+:root {
+    /* Base Color Palette (HSL Tailored) */
+    --bg-darker: hsl(222, 47%, 7%);
+    --bg-dark: hsl(222, 47%, 10%);
+    --bg-card: hsl(223, 47%, 14%);
+    --bg-card-hover: hsl(223, 47%, 18%);
+    --bg-border: hsl(223, 30%, 22%);
+    --text-primary: hsl(210, 40%, 98%);
+    --text-secondary: hsl(215, 20%, 65%);
+    --text-muted: hsl(215, 16%, 47%);
+
+    /* Priority Colors */
+    --priority-copilot: hsl(0, 84%, 60%);
+    --priority-non-copilot: hsl(142, 71%, 45%);
+
+    /* Score Colors */
+    --color-trust: hsl(142, 71%, 45%);
+    --color-risk: hsl(0, 84%, 60%);
+    --color-confidence: hsl(217, 91%, 60%);
+
+    /* Global Transitions */
+    --transition-fast: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-glow: 2000ms ease-out;
+}
+
+/* Base resets & fonts */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-darker);
+    color: var(--text-primary);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    padding: 24px;
+    min-height: 100vh;
+}
+
+.app-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* ==========================================================================
+   Header & Status Styles
+   ========================================================================== */
+
+.top-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 24px;
+    background: var(--bg-dark);
+    border: 1px solid var(--bg-border);
+    border-radius: 12px;
+    box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
+}
+
+.logo-area h1 {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    background: linear-gradient(90deg, hsl(210, 100%, 75%), hsl(220, 100%, 60%));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.logo-area p {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-top: 4px;
+}
+
+.status-area {
+    display: flex;
+    gap: 20px;
+}
+
+.status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-card);
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--bg-border);
+}
+
+.status-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    letter-spacing: 0.05em;
+}
+
+.status-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+}
+
+.status-badge.status-checking,
+.status-badge.agents-checking {
+    background: var(--bg-border);
+    color: var(--text-muted);
+}
+
+.status-badge.online {
+    background: hsla(142, 71%, 45%, 0.15);
+    color: var(--priority-non-copilot);
+    border: 1px solid hsla(142, 71%, 45%, 0.3);
+}
+
+.status-badge.offline {
+    background: hsla(0, 84%, 60%, 0.15);
+    color: var(--priority-copilot);
+    border: 1px solid hsla(0, 84%, 60%, 0.3);
+}
+
+.status-badge.agents {
+    background: hsla(217, 91%, 60%, 0.15);
+    color: hsl(217, 91%, 70%);
+    border: 1px solid hsla(217, 91%, 60%, 0.3);
+}
+
+/* Error Banner */
+.error-banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px;
+    background: hsla(0, 84%, 60%, 0.12);
+    border: 1px solid hsla(0, 84%, 60%, 0.4);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.error-banner.hidden {
+    display: none;
+}
+
+.error-icon {
+    font-size: 18px;
+}
+
+/* ==========================================================================
+   Toolbar & Navigation
+   ========================================================================== */
+
+.toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    background: var(--bg-dark);
+    padding: 14px 20px;
+    border-radius: 12px;
+    border: 1px solid var(--bg-border);
+}
+
+/* Radio filters styling */
+.filter-group {
+    display: flex;
+    gap: 8px;
+    background: var(--bg-darker);
+    padding: 4px;
+    border-radius: 8px;
+    border: 1px solid var(--bg-border);
+}
+
+.filter-label {
+    cursor: pointer;
+}
+
+.filter-label input[type="radio"] {
+    display: none;
+}
+
+.radio-button {
+    display: inline-block;
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    border-radius: 6px;
+    transition: background var(--transition-fast), color var(--transition-fast);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    user-select: none;
+}
+
+.filter-label input[type="radio"]:checked + .radio-button {
+    background: var(--bg-card);
+    color: var(--text-primary);
+    border: 1px solid var(--bg-border);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.flex-align {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.badge-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.dot-red { background: var(--priority-copilot); }
+.dot-green { background: var(--priority-non-copilot); }
+
+/* Search bar styling */
+.search-box {
+    flex-grow: 1;
+    max-width: 400px;
+}
+
+.search-box input {
+    width: 100%;
+    background: var(--bg-darker);
+    border: 1px solid var(--bg-border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.search-box input:focus {
+    border-color: hsl(210, 100%, 75%);
+    box-shadow: 0 0 0 2px hsla(210, 100%, 75%, 0.15);
+}
+
+/* ==========================================================================
+   Incident Cards Feed & Containers
+   ========================================================================== */
+
+.incident-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 400px;
+}
+
+/* Base collapsed card config (120px) */
+.incident-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-card);
+    border: 1px solid var(--bg-border);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: background var(--transition-fast), box-shadow var(--transition-fast);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    position: relative;
+}
+
+/* Card hover - only slight background and shadow changes */
+.incident-card:hover {
+    background: var(--bg-card-hover);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+}
+
+/* Left borders based on priority classification */
+.incident-card.copilot { border-left: 5px solid var(--priority-copilot); }
+.incident-card.non_copilot { border-left: 5px solid var(--priority-non-copilot); }
+
+/* Collapsed state constraint */
+.incident-card:not(.expanded) {
+    height: 120px;
+}
+
+.incident-card:not(.expanded) .card-details {
+    display: none;
+}
+
+/* Card Summary Area */
+.card-summary {
+    display: flex;
+    align-items: flex-start;
+    padding: 18px 24px;
+    gap: 20px;
+    height: 100%;
+}
+
+.priority-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+}
+
+.badge-copilot {
+    background: hsla(0, 84%, 60%, 0.12);
+    color: var(--priority-copilot);
+    border: 1px solid hsla(0, 84%, 60%, 0.25);
+}
+
+.badge-non_copilot {
+    background: hsla(142, 71%, 45%, 0.12);
+    color: var(--priority-non-copilot);
+    border: 1px solid hsla(142, 71%, 45%, 0.25);
+}
+
+.summary-content {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-grow: 1;
+    overflow: hidden;
+}
+
+.alert-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.alert-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.alert-description {
+    font-size: 13px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.summary-meta {
+    display: flex;
+    gap: 16px;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+
+.summary-meta strong {
+    color: var(--text-secondary);
+}
+
+/* New alert animation & Glow classes */
+.new-card {
+    animation: slideIn var(--transition-fast) forwards;
+}
+
+.glow-card {
+    animation: blueGlow var(--transition-glow) forwards;
+}
+
+.badge-new {
+    background: hsl(217, 91%, 60%);
+    color: var(--text-primary);
+    font-size: 9px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-left: 8px;
+    vertical-align: middle;
+    letter-spacing: 0.05em;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes blueGlow {
+    0% {
+        box-shadow: 0 0 25px 5px hsla(217, 91%, 60%, 0.6), 0 4px 10px rgba(0, 0, 0, 0.2);
+        border-color: hsl(217, 91%, 60%);
+    }
+    100% {
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        border-color: var(--bg-border);
+    }
+}
+
+/* ==========================================================================
+   Expanded Card Content & Details
+   ========================================================================== */
+
+.card-details {
+    padding: 0 24px 24px 24px;
+    border-top: 1px solid var(--bg-border);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    background: var(--bg-dark);
+}
+
+.detail-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Full spans for plans, mitre, and logs */
+.detail-section.full-span {
+    grid-column: span 3;
+}
+
+.detail-section h3 {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    letter-spacing: 0.08em;
+    border-bottom: 1px solid var(--bg-border);
+    padding-bottom: 6px;
+    margin-top: 18px;
+}
+
+/* Details table styling */
+.details-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.details-table td {
+    padding: 6px 0;
+    font-size: 13px;
+    border-bottom: 1px solid hsla(223, 30%, 22%, 0.4);
+}
+
+.details-table td:first-child {
+    font-weight: 600;
+    color: var(--text-muted);
+    width: 120px;
+}
+
+.details-table td:last-child {
+    font-family: 'Fira Code', monospace;
+    font-size: 12px;
+    color: var(--text-primary);
+}
+
+/* ==========================================================================
+   Progress Bar & Score Badges
+   ========================================================================== */
+
+.score-container {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.score-bar-blocks {
+    display: flex;
+    gap: 4px;
+}
+
+.score-block {
+    width: calc(10% - 3.6px);
+    height: 14px;
+    background-color: var(--bg-border);
+    border-radius: 2px;
+}
+
+/* Block coloring */
+.trust-block.filled { background-color: var(--color-trust); }
+.risk-block.filled { background-color: var(--color-risk); }
+.confidence-block.filled { background-color: var(--color-confidence); }
+
+.score-meta-text {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 700;
+    margin-top: 4px;
+}
+
+.score-num {
+    color: var(--text-primary);
+}
+
+.score-lbl {
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.score-lbl.lbl-high { background: hsla(217, 91%, 60%, 0.15); color: hsl(217, 91%, 70%); border: 1px solid hsla(217, 91%, 60%, 0.3); }
+.score-lbl.lbl-medium { background: hsla(38, 92%, 50%, 0.15); color: hsl(38, 92%, 70%); border: 1px solid hsla(38, 92%, 50%, 0.3); }
+.score-lbl.lbl-low { background: hsla(0, 84%, 60%, 0.15); color: hsl(0, 84%, 70%); border: 1px solid hsla(0, 84%, 60%, 0.3); }
+
+/* Bullet Lists (Plans, Evidence) */
+.detail-section ul {
+    list-style-position: inside;
+    list-style-type: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.detail-section li {
+    font-size: 13px;
+    color: var(--text-primary);
+    padding: 4px 0;
+    position: relative;
+    padding-left: 18px;
+}
+
+.detail-section li::before {
+    content: "▪";
+    color: var(--text-muted);
+    font-size: 12px;
+    position: absolute;
+    left: 2px;
+    top: 3px;
+}
+
+.detail-section.missing-evidence-sec li::before {
+    content: "▫";
+    color: var(--priority-copilot);
+}
+
+.detail-section.missing-evidence-sec li {
+    color: var(--text-secondary);
+}
+
+/* MITRE Badges */
+.mitre-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+}
+
+.mitre-badge-card {
+    background: var(--bg-card);
+    border: 1px solid var(--bg-border);
+    padding: 10px 14px;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.mitre-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.mitre-id {
+    font-family: 'Fira Code', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: hsl(210, 100%, 75%);
+    background: hsla(210, 100%, 75%, 0.1);
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+.mitre-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.mitre-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+/* Description paragraph */
+.description-text {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+/* Raw Event Log View */
+.raw-event-log {
+    background: hsl(222, 47%, 4%);
+    border: 1px solid var(--bg-border);
+    border-radius: 8px;
+    padding: 16px;
+    font-family: 'Fira Code', monospace;
+    font-size: 12px;
+    color: hsl(210, 50%, 80%);
+    line-height: 1.5;
+    overflow-x: auto;
+    max-height: 250px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+/* Placeholders & Empty Feed */
+.no-alerts-placeholder {
+    grid-column: span 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 40px;
+    background: var(--bg-dark);
+    border: 1px dashed var(--bg-border);
+    border-radius: 12px;
+    gap: 16px;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.radar {
+    width: 60px;
+    height: 60px;
+    border: 2px solid var(--bg-border);
+    border-radius: 50%;
+    position: relative;
+    animation: pulse 2000ms infinite ease-in-out;
+}
+
+.radar::after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border: 2px solid hsl(210, 100%, 75%);
+    border-radius: 50%;
+    top: -2px;
+    left: -2px;
+    animation: ring 2000ms infinite cubic-bezier(0.21, 0.61, 0.35, 1);
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(0.9); opacity: 0.5; }
+    50% { transform: scale(1); opacity: 0.8; }
+}
+
+@keyframes ring {
+    0% { transform: scale(0.5); opacity: 1; }
+    100% { transform: scale(1.5); opacity: 0; }
+}
+
+/* ==========================================================================
+   Responsive Adaptations
+   ========================================================================== */
+
+@media (max-width: 1200px) {
+    .card-details {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .detail-section.full-span {
+        grid-column: span 2;
+    }
+}
+
+@media (max-width: 768px) {
+    body {
+        padding: 16px 8px;
+    }
+    .top-header {
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+    }
+    .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .search-box {
+        max-width: 100%;
+    }
+    .card-details {
+        grid-template-columns: 1fr;
+    }
+    .detail-section.full-span {
+        grid-column: span 1;
+    }
+}

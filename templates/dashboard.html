@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOC Copilot | Incident Command Feed</title>
+
+    <!-- Google Fonts for premium typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/static/css/style.css?v={{ version }}">
+    <script defer src="/static/js/dashboard.js?v={{ version }}"></script>
+</head>
+<body>
+
+<div class="app-container">
+
+    <!-- Header Section -->
+    <header class="top-header">
+        <div class="logo-area">
+            <h1>SOC COPILOT</h1>
+            <p>AI-Assisted Security Operations Center</p>
+        </div>
+        <div class="status-area">
+            <div class="status-indicator">
+                <span class="status-label">Wazuh Manager:</span>
+                <span id="managerStatus" class="status-badge status-checking">Checking...</span>
+            </div>
+            <div class="status-indicator">
+                <span class="status-label">Active Agents:</span>
+                <span id="activeAgents" class="status-badge agents-checking">Checking...</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- API Connection Error Banner -->
+    <div id="errorBanner" class="error-banner hidden">
+        <span class="error-icon">⚠️</span>
+        <span class="error-message">Unable to connect to the backend API. Reconnecting...</span>
+    </div>
+
+    <!-- Toolbar Filters and Search -->
+    <section class="toolbar">
+        <div class="filter-group">
+            <label class="filter-label">
+                <input type="radio" name="priorityFilter" value="ALL" checked>
+                <span class="radio-button">ALL</span>
+            </label>
+            <label class="filter-label">
+                <input type="radio" name="priorityFilter" value="COPILOT">
+                <span class="radio-button flex-align"><span class="badge-dot dot-red"></span>COPILOT</span>
+            </label>
+            <label class="filter-label">
+                <input type="radio" name="priorityFilter" value="NON_COPILOT">
+                <span class="radio-button flex-align"><span class="badge-dot dot-green"></span>NON_COPILOT</span>
+            </label>
+        </div>
+
+        <div class="search-box">
+            <input
+                id="searchInput"
+                type="text"
+                placeholder="🔍 Search Alerts..."
+                autocomplete="off"
+            >
+        </div>
+    </section>
+
+    <!-- Incident Feed -->
+    <main id="incidentFeed" class="incident-feed">
+        <!-- Live cards injected via Javascript -->
+        <div class="no-alerts-placeholder">
+            <div class="radar"></div>
+            <p>Awaiting incoming Wazuh alerts...</p>
+        </div>
+    </main>
+
+</div>
+
+</body>
+</html>
