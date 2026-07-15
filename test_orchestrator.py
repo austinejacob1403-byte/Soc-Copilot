@@ -25,9 +25,6 @@ for alert in parser.stream():
         print("\nSummary")
         print(output.summary)
 
-        print("\nMITRE")
-        print(output.mitre)
-
         print("\nInvestigation")
         print(output.investigation)
 

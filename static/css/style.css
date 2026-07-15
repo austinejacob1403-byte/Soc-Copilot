@@ -677,6 +677,186 @@ body {
 }
 
 /* ==========================================================================
+   Trust Assessment Section
+   ========================================================================== */
+
+.trust-analysis-section {
+    border-bottom: 2px solid var(--bg-border);
+    padding-bottom: 20px;
+    margin-bottom: 10px;
+}
+
+.trust-assessment-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-top: 12px;
+}
+
+.trust-metric-card {
+    background: var(--bg-card-hover);
+    border: 1px solid var(--bg-border);
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+    transition: transform var(--transition-fast);
+}
+
+.trust-metric-card:hover {
+    transform: translateY(-2px);
+}
+
+.trust-metric-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+}
+
+.trust-metric-value {
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.trust-score-large {
+    font-size: 28px;
+    font-weight: 900;
+}
+
+.trust-score-denominator {
+    font-size: 14px;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+/* Recommendation Card spans full grid width */
+.trust-assessment-grid .recommendation-card {
+    grid-column: span 4;
+    align-items: flex-start;
+    text-align: left;
+    background: hsla(217, 91%, 60%, 0.05);
+    border-left: 4px solid hsl(217, 91%, 60%);
+    padding: 16px 20px;
+}
+
+.trust-recommendation-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.5;
+}
+
+/* Score visual colors */
+.text-green { color: var(--priority-non-copilot) !important; }
+.text-yellow { color: hsl(45, 100%, 65%) !important; }
+.text-orange { color: hsl(28, 100%, 60%) !important; }
+.text-red { color: var(--priority-copilot) !important; }
+
+/* Status Badges */
+.badge-lbl {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    display: inline-block;
+}
+
+.badge-lbl.badge-very_high,
+.badge-lbl.badge-high,
+.badge-lbl.badge-strong {
+    background: hsla(142, 71%, 45%, 0.15);
+    color: var(--priority-non-copilot);
+    border: 1px solid hsla(142, 71%, 45%, 0.3);
+}
+
+.badge-lbl.badge-moderate,
+.badge-lbl.badge-medium {
+    background: hsla(38, 92%, 50%, 0.15);
+    color: hsl(38, 92%, 70%);
+    border: 1px solid hsla(38, 92%, 50%, 0.3);
+}
+
+.badge-lbl.badge-very_low,
+.badge-lbl.badge-low,
+.badge-lbl.badge-weak {
+    background: hsla(0, 84%, 60%, 0.15);
+    color: var(--priority-copilot);
+    border: 1px solid hsla(0, 84%, 60%, 0.3);
+}
+
+/* Trust Factors Side-by-side List */
+.trust-reasons-container {
+    display: flex;
+    gap: 20px;
+    margin-top: 20px;
+    width: 100%;
+}
+
+.trust-reasons-block {
+    flex: 1;
+    background: var(--bg-card);
+    border: 1px solid var(--bg-border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.trust-reasons-block h4 {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    letter-spacing: 0.05em;
+    margin-bottom: 12px;
+    border-bottom: 1px dashed var(--bg-border);
+    padding-bottom: 6px;
+}
+
+.trust-reasons-block ul {
+    list-style: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.trust-reasons-block li {
+    font-size: 13px;
+    color: var(--text-primary) !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.trust-reasons-block li::before {
+    display: none !important;
+}
+
+.tick-icon {
+    color: var(--priority-non-copilot);
+    font-weight: 900;
+    font-size: 14px;
+}
+
+.bullet-icon {
+    color: var(--priority-copilot);
+    font-weight: 900;
+    font-size: 14px;
+}
+
+/* ==========================================================================
    Responsive Adaptations
    ========================================================================== */
 
@@ -711,4 +891,122 @@ body {
     .detail-section.full-span {
         grid-column: span 1;
     }
+    .trust-assessment-grid {
+        grid-template-columns: 1fr;
+    }
+    .trust-assessment-grid .recommendation-card {
+        grid-column: span 1;
+    }
+    .trust-reasons-container {
+        flex-direction: column;
+    }
+}
+
+/* ==========================================================================
+   Incident Correlation & Aggregation Extras
+   ========================================================================== */
+
+.badge-occurrences {
+    background: hsla(217, 91%, 60%, 0.15);
+    color: hsl(217, 91%, 70%);
+    border: 1px solid hsla(217, 91%, 60%, 0.3);
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-left: 8px;
+    display: inline-flex;
+    align-items: center;
+}
+
+.badge-version {
+    background: hsla(280, 80%, 60%, 0.15);
+    color: hsl(280, 80%, 75%);
+    border: 1px solid hsla(280, 80%, 60%, 0.3);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', monospace;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* Status Badges */
+.status-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: inline-block;
+}
+.status-tag.status-new {
+    background: hsla(210, 100%, 50%, 0.15);
+    color: hsl(210, 100%, 70%);
+    border: 1px solid hsla(210, 100%, 50%, 0.3);
+}
+.status-tag.status-active {
+    background: hsla(145, 80%, 45%, 0.15);
+    color: hsl(145, 80%, 70%);
+    border: 1px solid hsla(145, 80%, 45%, 0.3);
+}
+.status-tag.status-evolved {
+    background: hsla(38, 92%, 50%, 0.15);
+    color: hsl(38, 92%, 70%);
+    border: 1px solid hsla(38, 92%, 50%, 0.3);
+}
+.status-tag.status-expired {
+    background: hsla(0, 0%, 50%, 0.15);
+    color: hsl(0, 0%, 75%);
+    border: 1px solid hsla(0, 0%, 50%, 0.3);
+}
+
+/* Timeline Components */
+.timeline-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: relative;
+    padding-left: 16px;
+    border-left: 2px solid var(--bg-border);
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+.timeline-item {
+    position: relative;
+    font-size: 12px;
+}
+
+.timeline-item::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--text-muted);
+    position: absolute;
+    left: -21px;
+    top: 4px;
+    border: 2px solid var(--bg-dark);
+}
+
+.timeline-item.created::before {
+    background-color: hsl(210, 100%, 65%);
+}
+.timeline-item.aggregated::before {
+    background-color: hsl(145, 80%, 60%);
+}
+.timeline-item.evolved::before {
+    background-color: hsl(38, 92%, 65%);
+}
+
+.timeline-time {
+    font-family: 'Fira Code', monospace;
+    color: var(--text-muted);
+    font-size: 11px;
+    margin-right: 8px;
+}
+
+.timeline-msg {
+    color: var(--text-primary);
 }

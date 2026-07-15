@@ -1,0 +1,4 @@
+from .summary_prompt import BASE_SUMMARY_PROMPT
+from .mitre_prompt import BASE_MITRE_PROMPT
+from .investigation_prompt import BASE_INVESTIGATION_PROMPT
+from .response_prompt import BASE_RESPONSE_PROMPT

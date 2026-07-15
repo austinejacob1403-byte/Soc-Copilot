@@ -3,11 +3,12 @@ __pycache__/
 *.py[cod]
 *.pyo
 *.pyd
-
+*.pyc
 # Virtual environments
 venv/
 .venv/
 env/
+.idea/
 
 # Environment variables
 .env
@@ -59,3 +60,9 @@ checkpoints/
 *.pth
 *.bin
 *.onnx
+
+# Local SOC Copilot development and benchmarking files
+scratch/
+benchmark_results/
+benchmark_results.json
+benchmark_config.json

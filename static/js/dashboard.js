@@ -27,8 +27,11 @@
     let activeAgentsBadge = null;
     let errorBanner = null;
 
-    // Helper: Generate unique identifier for an alert (since there is no DB ID)
+    // Helper: Generate unique identifier for an alert/incident (using incident_id if available)
     function getAlertId(alert) {
+        if (alert.incident_id) {
+            return alert.incident_id;
+        }
         return `${alert.timestamp}_${alert.rule_id}_${alert.host}_${alert.severity}`;
     }
 
@@ -206,6 +209,13 @@
         });
     }
 
+    function getTrustScoreClass(score) {
+        if (score >= 90) return "green";
+        if (score >= 70) return "yellow";
+        if (score >= 50) return "orange";
+        return "red";
+    }
+
     // Visual block generator for progress bars
     function createBlocks(scoreValue, scoreClass) {
         const blocksCount = 10;
@@ -269,6 +279,9 @@
                             <div class="alert-header-row">
                                 <h2 class="alert-title">
                                     ${alert.title || alert.description || "Untitled Alert"}
+                                    <span class="badge-occurrences">x${alert.occurrence_count || 1}</span>
+                                    ${priority === "COPILOT" ? `<span class="badge-version">v${alert.analysis_version || 0}</span>` : ''}
+                                    <span class="status-tag status-${(alert.incident_status || 'NEW').toLowerCase()}">${alert.incident_status || 'NEW'}</span>
                                     ${isNew ? '<span class="badge-new">NEW</span>' : ''}
                                 </h2>
                             </div>
@@ -276,132 +289,292 @@
                             <div class="summary-meta">
                                 <span>Severity: <strong>${alert.severity !== null ? alert.severity : "-"}</strong></span>
                                 <span>Host: <strong>${alert.host || "-"}</strong></span>
-                                <span>${alert.timestamp || "-"}</span>
+                                <span>First Seen: <strong>${alert.first_seen || alert.timestamp || "-"}</strong></span>
+                                <span>Last Seen: <strong>${alert.last_seen || alert.timestamp || "-"}</strong></span>
                             </div>
                         </div>
                     </div>
 
                     <!-- Expanded Card Details Area -->
                     <div class="card-details">
-                        
-                        <!-- Section 1: Alert Details (Fixed Order) -->
-                        <section class="detail-section">
-                            <h3>Alert Details</h3>
-                            <table class="details-table">
-                                <tr><td>Priority</td><td>${priority}</td></tr>
-                                <tr><td>Severity</td><td>${alert.severity !== null ? alert.severity : "-"}</td></tr>
-                                <tr><td>Rule ID</td><td>${alert.rule_id || "-"}</td></tr>
-                                <tr><td>Timestamp</td><td>${alert.timestamp || "-"}</td></tr>
-                                <tr><td>Host</td><td>${alert.host || "-"}</td></tr>
-                                <tr><td>Agent ID</td><td>${alert.agent_id || "-"}</td></tr>
-                                <tr><td>Agent IP</td><td>${alert.agent_ip || "-"}</td></tr>
-                                <tr><td>Manager</td><td>${alert.manager || "-"}</td></tr>
-                                <tr><td>User</td><td>${alert.user || "-"}</td></tr>
-                                <tr><td>Target User</td><td>${alert.target_user || "-"}</td></tr>
-                            </table>
-                        </section>
+                        ${(() => {
+                            if (priority === "NON_COPILOT") {
+                                return `
+                                    <!-- Section 1: Incident Details (Fixed Order) -->
+                                    <section class="detail-section">
+                                        <h3>Incident Details</h3>
+                                        <table class="details-table">
+                                            <tr><td>Priority</td><td>${priority}</td></tr>
+                                            <tr><td>Incident ID</td><td>${alert.incident_id || "-"}</td></tr>
+                                            <tr><td>Status</td><td><span class="status-tag status-${(alert.incident_status || 'NEW').toLowerCase()}">${alert.incident_status || 'NEW'}</span></td></tr>
+                                            <tr><td>Occurrences</td><td><strong>${alert.occurrence_count || 1}</strong></td></tr>
+                                            <tr><td>Severity</td><td>${alert.severity !== null ? alert.severity : "-"}</td></tr>
+                                            <tr><td>Rule ID</td><td>${alert.rule_id || "-"}</td></tr>
+                                            <tr><td>First Seen</td><td>${alert.first_seen || alert.timestamp || "-"}</td></tr>
+                                            <tr><td>Last Seen</td><td>${alert.last_seen || alert.timestamp || "-"}</td></tr>
+                                            <tr><td>Host</td><td>${alert.host || "-"}</td></tr>
+                                            <tr><td>Agent ID</td><td>${alert.agent_id || "-"}</td></tr>
+                                            <tr><td>Agent IP</td><td>${alert.agent_ip || "-"}</td></tr>
+                                            <tr><td>Manager</td><td>${alert.manager || "-"}</td></tr>
+                                            <tr><td>User</td><td>${alert.user || "-"}</td></tr>
+                                            <tr><td>Target User</td><td>${alert.target_user || "-"}</td></tr>
+                                        </table>
+                                    </section>
 
-                        <!-- Section 2: Trust Score -->
-                        <section class="detail-section">
-                            <h3>Trust Score</h3>
-                            <div class="score-container">
-                                ${createBlocks(alert.trust_score || 0, "trust")}
-                                <div class="score-meta-text">
-                                    <span class="score-num">${alert.trust_score || 0} / 100</span>
-                                </div>
-                            </div>
-                        </section>
-
-                        <!-- Section 3: Risk Score -->
-                        <section class="detail-section">
-                            <h3>Risk Score</h3>
-                            <div class="score-container">
-                                ${createBlocks(alert.risk_score || 0, "risk")}
-                                <div class="score-meta-text">
-                                    <span class="score-num">${alert.risk_score || 0} / 100</span>
-                                </div>
-                            </div>
-                        </section>
-
-                        <!-- Section 4: Confidence -->
-                        <section class="detail-section">
-                            <h3>Confidence</h3>
-                            <div class="score-container">
-                                ${createBlocks(alert.confidence_percent || 0, "confidence")}
-                                <div class="score-meta-text">
-                                    <span class="score-num">${alert.confidence_percent || 0}%</span>
-                                    <span class="score-lbl lbl-${(alert.confidence || 'LOW').toLowerCase()}">
-                                        ${alert.confidence || 'LOW'}
-                                    </span>
-                                </div>
-                            </div>
-                        </section>
-
-                        <!-- Section 5: Incident Summary (Dynamic Text) -->
-                        <section class="detail-section">
-                            <h3>Incident Summary</h3>
-                            <p class="description-text">${alert.summary || "No summary available."}</p>
-                        </section>
-
-                        <!-- Section 6: Response Plan (Dynamic List) -->
-                        <section class="detail-section">
-                            <h3>Response Plan</h3>
-                            <ul>
-                                ${(alert.response_plan || []).map(action => `<li>${action}</li>`).join("") || '<li>No response actions defined.</li>'}
-                            </ul>
-                        </section>
-
-                        <!-- Section 7: Investigation Plan (Dynamic List) -->
-                        <section class="detail-section">
-                            <h3>Investigation Plan</h3>
-                            <ul>
-                                ${(alert.investigation_plan || []).map(step => `<li>${step}</li>`).join("") || '<li>No investigation steps defined.</li>'}
-                            </ul>
-                        </section>
-
-                        <!-- Section 8: Evidence (Dynamic List) -->
-                        <section class="detail-section">
-                            <h3>Evidence</h3>
-                            <ul>
-                                ${(alert.evidence || []).map(item => `<li>${item}</li>`).join("") || '<li>No evidence itemized.</li>'}
-                            </ul>
-                        </section>
-
-                        <!-- Section 9: Missing Evidence (Dynamic List) -->
-                        <section class="detail-section missing-evidence-sec">
-                            <h3>Missing Evidence</h3>
-                            <ul>
-                                ${(alert.missing_evidence || []).map(item => `<li>${item}</li>`).join("") || '<li>No missing evidence identified.</li>'}
-                            </ul>
-                        </section>
-
-                        <!-- Section 10: MITRE Mapping (Dynamic Cards) -->
-                        <section class="detail-section full-span">
-                            <h3>MITRE Mapping</h3>
-                            <div class="mitre-grid">
-                                ${(alert.mitre || []).map(m => `
-                                    <div class="mitre-badge-card">
-                                        <div class="mitre-header">
-                                            <span class="mitre-name">${m.name || "Unknown"}</span>
-                                            <span class="mitre-id">${m.id || "-"}</span>
+                                    <!-- Section 2: Incident Timeline -->
+                                    <section class="detail-section full-span">
+                                        <h3>Incident Timeline</h3>
+                                        <div class="timeline-container">
+                                            ${(alert.timeline || []).map(t => {
+                                                const evCls = t.event ? t.event.toLowerCase().replace('_', '-') : 'created';
+                                                return `
+                                                    <div class="timeline-item ${evCls}">
+                                                        <span class="timeline-time">${t.timestamp}</span>
+                                                        <strong class="timeline-msg">[${t.event || "EVENT"}]</strong>
+                                                        <span class="timeline-msg">${t.message || ""}</span>
+                                                    </div>
+                                                `;
+                                            }).join("") || '<p class="description-text">No timeline history recorded.</p>'}
                                         </div>
-                                        <span class="mitre-desc">${m.reason || "No detail provided."}</span>
-                                    </div>
-                                `).join("") || '<p class="description-text">No MITRE techniques mapped.</p>'}
-                            </div>
-                        </section>
+                                    </section>
 
-                        <!-- Section 11: Raw Event (Monospace logs, dynamic list of fields) -->
-                        <section class="detail-section full-span">
-                            <h3>Raw Event</h3>
-                            <div class="raw-event-log">${
-                                Object.entries(alert.raw_event || {}).map(([key, val]) => {
-                                    const valStr = typeof val === "object" ? JSON.stringify(val, null, 2) : val;
-                                    return `<strong>[${key.toUpperCase()}]</strong>\n${valStr}`;
-                                }).join("\n\n") || "No raw payload details."
-                            }</div>
-                        </section>
+                                    <!-- Section 11: Raw Event (Monospace logs) -->
+                                    <section class="detail-section full-span">
+                                        <h3>Raw Event</h3>
+                                        <div class="raw-event-log">${
+                                            Object.entries(alert.raw_event || {}).map(([key, val]) => {
+                                                const valStr = typeof val === "object" ? JSON.stringify(val, null, 2) : val;
+                                                return `<strong>[${key.toUpperCase()}]</strong>\n${valStr}`;
+                                            }).join("\n\n") || "No raw payload details."
+                                        }</div>
+                                    </section>
+                                `;
+                            } else {
+                                return `
+                                    <!-- Section 1: Trust Analysis -->
+                                    <section class="detail-section full-span trust-analysis-section">
+                                        <h3>Trust Assessment</h3>
+                                        <div class="trust-assessment-grid">
+                                            <div class="trust-metric-card">
+                                                <div class="trust-metric-title">Trust Score</div>
+                                                <div class="trust-metric-value text-${getTrustScoreClass(alert.trust?.trust_score ?? alert.trust_score ?? 0)}">
+                                                    <span class="trust-score-large">${alert.trust?.trust_score ?? alert.trust_score ?? 0}</span>
+                                                    <span class="trust-score-denominator">/ 100</span>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="trust-metric-card">
+                                                 <div class="trust-metric-title">Confidence</div>
+                                                 <div class="trust-metric-value">
+                                                     <span class="badge-lbl badge-${(alert.trust?.confidence ?? alert.confidence ?? 'LOW').toLowerCase()}">
+                                                         ${(alert.trust?.confidence ?? alert.confidence ?? 'LOW').toUpperCase()}
+                                                     </span>
+                                                 </div>
+                                             </div>
 
+                                             <div class="trust-metric-card">
+                                                 <div class="trust-metric-title">Grounding</div>
+                                                 <div class="trust-metric-value">
+                                                     <span class="trust-score-large">${alert.trust?.grounding !== undefined ? Math.round(alert.trust.grounding) : 0}%</span>
+                                                 </div>
+                                             </div>
+
+                                             <div class="trust-metric-card">
+                                                 <div class="trust-metric-title">Hallucination</div>
+                                                 <div class="trust-metric-value">
+                                                     <span class="trust-score-large">${alert.trust?.hallucination !== undefined ? Math.round(alert.trust.hallucination) : 0}%</span>
+                                                 </div>
+                                             </div>
+
+                                             <div class="trust-metric-card">
+                                                 <div class="trust-metric-title">Coverage</div>
+                                                 <div class="trust-metric-value">
+                                                     <span class="trust-score-large">${alert.trust?.coverage !== undefined ? Math.round(alert.trust.coverage) : 0}%</span>
+                                                 </div>
+                                             </div>
+
+                                             <div class="trust-metric-card">
+                                                 <div class="trust-metric-title">Consistency</div>
+                                                 <div class="trust-metric-value">
+                                                     <span class="trust-score-large">${alert.trust?.consistency !== undefined ? Math.round(alert.trust.consistency) : 0}%</span>
+                                                 </div>
+                                             </div>
+
+                                             <div class="trust-metric-card">
+                                                 <div class="trust-metric-title">Specificity</div>
+                                                 <div class="trust-metric-value">
+                                                     <span class="trust-score-large">${alert.trust?.specificity !== undefined ? Math.round(alert.trust.specificity) : 0}%</span>
+                                                 </div>
+                                             </div>
+
+                                             <div class="trust-metric-card">
+                                                 <div class="trust-metric-title">Info Density</div>
+                                                 <div class="trust-metric-value">
+                                                     <span class="trust-score-large">${alert.trust?.information_density !== undefined ? Math.round(alert.trust.information_density) : 0}%</span>
+                                                 </div>
+                                             </div>
+
+                                            <div class="trust-metric-card recommendation-card">
+                                                 <div class="trust-metric-title">Recommendation</div>
+                                                 <div class="trust-recommendation-value">
+                                                     ${alert.trust?.analyst_recommendation ?? "No recommendation available."}
+                                                 </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Trust & Uncertainty Factors Side-by-Side -->
+                                        <div class="trust-reasons-container">
+                                            <div class="trust-reasons-block">
+                                                <h4>Trust Factors</h4>
+                                                <ul class="trust-factors-list">
+                                                    ${(alert.trust?.trust_reasons ?? alert.reasons ?? []).map(r => `<li><span class="tick-icon">✓</span> ${r}</li>`).join("") || '<li>No positive trust factors identified.</li>'}
+                                                </ul>
+                                            </div>
+                                            <div class="trust-reasons-block">
+                                                <h4>Uncertainty Factors</h4>
+                                                <ul class="uncertainty-factors-list">
+                                                    ${(alert.trust?.trust_gap_analysis ?? alert.missing_evidence ?? []).map(g => `<li><span class="bullet-icon">•</span> ${g}</li>`).join("") || '<li>No uncertainty factors identified.</li>'}
+                                                </ul>
+                                            </div>
+                                        </div>
+
+                                        <!-- Explainability Details -->
+                                        <div class="explainability-container" style="margin-top: 20px; border-top: 1px dashed var(--bg-border); padding-top: 15px;">
+                                            <h4>Explainability Details</h4>
+                                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 10px;">
+                                                ${Object.entries(alert.trust?.explainability || {}).map(([key, value]) => {
+                                                    const formattedKey = key.replace(/_/g, ' ').toUpperCase();
+                                                    return `
+                                                        <div class="explainability-card" style="background: var(--bg-card-hover); border: 1px solid var(--bg-border); border-radius: 8px; padding: 12px; font-size: 12px; line-height: 1.4;">
+                                                            <div style="font-weight: 700; color: var(--text-muted); margin-bottom: 4px; display: flex; justify-content: space-between;">
+                                                                <span>${formattedKey}</span>
+                                                                <span style="color: var(--text-primary); font-weight: 800;">${value.score}%</span>
+                                                            </div>
+                                                            <p style="margin: 0 0 6px 0; color: var(--text-muted); font-size: 11px;">${value.calculation_explanation || ''}</p>
+                                                            ${value.positives && value.positives.length > 0 ? `
+                                                                <div style="color: var(--priority-non-copilot); font-weight: 600; margin-bottom: 2px;">Positives:</div>
+                                                                <ul style="margin: 0 0 6px 0; padding-left: 15px; list-style-type: circle;">
+                                                                    ${value.positives.slice(0, 3).map(p => `<li>${p}</li>`).join("")}
+                                                                </ul>
+                                                            ` : ''}
+                                                            ${value.negatives && value.negatives.length > 0 ? `
+                                                                <div style="color: var(--priority-copilot); font-weight: 600; margin-bottom: 2px;">Negatives / Gaps:</div>
+                                                                <ul style="margin: 0; padding-left: 15px; list-style-type: circle;">
+                                                                    ${value.negatives.slice(0, 3).map(n => `<li>${n}</li>`).join("")}
+                                                                </ul>
+                                                            ` : ''}
+                                                        </div>
+                                                    `;
+                                                }).join("")}
+                                        </div>
+                                    </section>
+
+                                    <!-- Section 2: Incident Details (Fixed Order) -->
+                                    <section class="detail-section">
+                                        <h3>Incident Details</h3>
+                                        <table class="details-table">
+                                            <tr><td>Priority</td><td>${priority}</td></tr>
+                                            <tr><td>Incident ID</td><td>${alert.incident_id || "-"}</td></tr>
+                                            <tr><td>Status</td><td><span class="status-tag status-${(alert.incident_status || 'NEW').toLowerCase()}">${alert.incident_status || 'NEW'}</span></td></tr>
+                                            <tr><td>Occurrences</td><td><strong>${alert.occurrence_count || 1}</strong></td></tr>
+                                            <tr><td>Analysis Version</td><td><span class="badge-version">v${alert.analysis_version || 0}</span></td></tr>
+                                            <tr><td>Severity</td><td>${alert.severity !== null ? alert.severity : "-"}</td></tr>
+                                            <tr><td>Rule ID</td><td>${alert.rule_id || "-"}</td></tr>
+                                            <tr><td>First Seen</td><td>${alert.first_seen || alert.timestamp || "-"}</td></tr>
+                                            <tr><td>Last Seen</td><td>${alert.last_seen || alert.timestamp || "-"}</td></tr>
+                                            <tr><td>Host</td><td>${alert.host || "-"}</td></tr>
+                                            <tr><td>Agent ID</td><td>${alert.agent_id || "-"}</td></tr>
+                                            <tr><td>Agent IP</td><td>${alert.agent_ip || "-"}</td></tr>
+                                            <tr><td>Manager</td><td>${alert.manager || "-"}</td></tr>
+                                            <tr><td>User</td><td>${alert.user || "-"}</td></tr>
+                                            <tr><td>Target User</td><td>${alert.target_user || "-"}</td></tr>
+                                        </table>
+                                    </section>
+
+                                    <!-- Section 3: Incident Summary -->
+                                    <section class="detail-section">
+                                        <h3>Incident Summary</h3>
+                                        <p class="description-text">${alert.summary || "No summary available."}</p>
+                                    </section>
+
+                                    <!-- Section 4: Response Plan -->
+                                    <section class="detail-section">
+                                        <h3>Response Plan</h3>
+                                        <ul>
+                                            ${(alert.response_plan || []).map(action => `<li>${action}</li>`).join("") || '<li>No response actions defined.</li>'}
+                                        </ul>
+                                    </section>
+
+                                    <!-- Section 5: Investigation Plan -->
+                                    <section class="detail-section">
+                                        <h3>Investigation Plan</h3>
+                                        <ul>
+                                            ${(alert.investigation_plan || []).map(step => `<li>${step}</li>`).join("") || '<li>No investigation steps defined.</li>'}
+                                        </ul>
+                                    </section>
+
+                                    <!-- Section 6: Evidence (Dynamic List) -->
+                                    <section class="detail-section">
+                                        <h3>Evidence</h3>
+                                        <ul>
+                                            ${(alert.evidence || []).map(item => `<li>${item}</li>`).join("") || '<li>No evidence itemized.</li>'}
+                                        </ul>
+                                    </section>
+
+                                    <!-- Section 7: Missing Evidence (Dynamic List) -->
+                                    <section class="detail-section missing-evidence-sec">
+                                        <h3>Missing Evidence</h3>
+                                        <ul>
+                                            ${(alert.missing_evidence || []).map(item => `<li>${item}</li>`).join("") || '<li>No missing evidence identified.</li>'}
+                                        </ul>
+                                    </section>
+
+                                    <!-- Section 8: MITRE Mapping (Dynamic Cards) -->
+                                    <section class="detail-section full-span">
+                                        <h3>MITRE Mapping</h3>
+                                        <div class="mitre-grid">
+                                            ${(alert.mitre || []).map(m => `
+                                                <div class="mitre-badge-card">
+                                                    <div class="mitre-header">
+                                                        <span class="mitre-name">${m.name || "Unknown"}</span>
+                                                        <span class="mitre-id">${m.id || "-"}</span>
+                                                    </div>
+                                                    <span class="mitre-desc">${m.reason || "No detail provided."}</span>
+                                                </div>
+                                            `).join("") || '<p class="description-text">No MITRE techniques mapped.</p>'}
+                                        </div>
+                                    </section>
+
+                                    <!-- Section 9: Incident Timeline -->
+                                    <section class="detail-section full-span">
+                                        <h3>Incident Timeline</h3>
+                                        <div class="timeline-container">
+                                            ${(alert.timeline || []).map(t => {
+                                                const evCls = t.event ? t.event.toLowerCase().replace('_', '-') : 'created';
+                                                return `
+                                                    <div class="timeline-item ${evCls}">
+                                                        <span class="timeline-time">${t.timestamp}</span>
+                                                        <strong class="timeline-msg">[${t.event || "EVENT"}]</strong>
+                                                        <span class="timeline-msg">${t.message || ""}</span>
+                                                    </div>
+                                                `;
+                                            }).join("") || '<p class="description-text">No timeline history recorded.</p>'}
+                                        </div>
+                                    </section>
+
+                                    <!-- Section 10: Raw Event (Monospace logs) -->
+                                    <section class="detail-section full-span">
+                                        <h3>Raw Event</h3>
+                                        <div class="raw-event-log">${
+                                            Object.entries(alert.raw_event || {}).map(([key, val]) => {
+                                                const valStr = typeof val === "object" ? JSON.stringify(val, null, 2) : val;
+                                                return `<strong>[${key.toUpperCase()}]</strong>\n${valStr}`;
+                                            }).join("\n\n") || "No raw payload details."
+                                        }</div>
+                                    </section>
+                                `;
+                            }
+                        })()}
                     </div>
                 </article>
             `;

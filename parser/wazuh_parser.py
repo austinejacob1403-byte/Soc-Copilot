@@ -60,36 +60,55 @@ class WazuhParser:
     ########################################################
 
     def _extract_user(self, data):
-
+        win_data = data.get("win", {})
+        eventdata = win_data.get("eventdata", {})
         return (
             data.get("user")
             or data.get("srcuser")
             or data.get("username")
             or data.get("logname")
+            or eventdata.get("user")
+            or eventdata.get("subjectUserName")
+            or eventdata.get("targetUserName")
         )
 
     def _extract_target_user(self, data):
-
+        win_data = data.get("win", {})
+        eventdata = win_data.get("eventdata", {})
         return (
             data.get("dstuser")
             or data.get("target_user")
+            or eventdata.get("targetUserName")
         )
 
     def _extract_process(self, data):
-
+        process_val = data.get("process")
+        if isinstance(process_val, dict):
+            return process_val.get("name")
+        win_data = data.get("win", {})
+        eventdata = win_data.get("eventdata", {})
         return (
-            data.get("process")
+            process_val
             or data.get("process_name")
             or data.get("image")
             or data.get("program")
+            or eventdata.get("image")
+            or eventdata.get("processName")
+            or eventdata.get("parentImage")
         )
 
     def _extract_command(self, data):
-
+        process_val = data.get("process")
+        if isinstance(process_val, dict) and process_val.get("command_line"):
+            return process_val.get("command_line")
+        win_data = data.get("win", {})
+        eventdata = win_data.get("eventdata", {})
         return (
             data.get("command")
             or data.get("cmd")
             or data.get("process_command_line")
+            or eventdata.get("commandLine")
+            or eventdata.get("parentCommandLine")
         )
 
     def _extract_mitre(self, rule):
@@ -135,7 +154,7 @@ class WazuhParser:
 
             location=raw.get("location"),
 
-            full_log=raw.get("full_log"),
+            full_log=raw.get("full_log") or raw.get("data", {}).get("win", {}).get("system", {}).get("message"),
 
             mitre=self._extract_mitre(rule),
 
@@ -166,8 +185,18 @@ class WazuhParser:
             try:
 
                 raw = json.loads(line)
+                from app.config import DEBUG
+                if DEBUG:
+                    print("========== ALERT RECEIVED ==========", flush=True)
+                    print(json.dumps(raw, indent=2), flush=True)
+                    print("====================================", flush=True)
 
-                yield self._parse_alert(raw)
+                parsed = self._parse_alert(raw)
+                if DEBUG:
+                    print("========== PARSED ALERT ==========", flush=True)
+                    print(parsed, flush=True)
+                    print("=================================", flush=True)
+                yield parsed
 
             except json.JSONDecodeError as e:
 
