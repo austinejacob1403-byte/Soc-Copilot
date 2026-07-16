@@ -7,6 +7,8 @@
 \usepackage{textcomp}
 \usepackage{xcolor}
 \usepackage{tikz}
+\usepackage{url}
+\usepackage{hyperref}
 \usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, calc, backgrounds}
 
 \begin{document}
@@ -14,11 +16,23 @@
 \title{TrustSOC: A Stateful, Incident-Centric AI Copilot Framework for Security Operations with Claim-Centric Trust Gating}
 
 \author{
+
+\IEEEauthorblockN{Dr. Swetha P.}
+\IEEEauthorblockA{
+Associate Professor\\
+Department of Computer Science and Engineering\\
+PES University, Bengaluru, India\\
+Email: \href{mailto:swethap@pes.edu}{swethap@pes.edu}
+}
+
+\and
+
 \IEEEauthorblockN{Austine Jacob}
 \IEEEauthorblockA{
 Department of Computer Science and Engineering\\
-PES University, Bangalore, India\\
-Email: austinejacob1403@gmail.com}
+PES University, Bengaluru, India\\
+Email: \href{mailto:austinejacob1403@gmail.com}{austinejacob1403@gmail.com}
+}
 }
 
 \maketitle
@@ -94,7 +108,7 @@ The primary contributions of this paper are:
 \label{fig:architecture}
 \end{figure}
 
-\section{Related Work}
+\section{Literature Survey}
 \subsection{AI-Assisted Security Operations}
 The deployment of Large Language Models (LLMs) in cybersecurity has attracted significant attention, particularly for automating Security Operation Center (SOC) tasks. Early efforts focused on utilizing LLMs for log analysis, threat intelligence parsing, and vulnerability remediation generation~\cite{llmsec}. Recent developments have seen the creation of security copilots that assist analysts by translating queries to SIEM rules or drafting incident responses. However, these frameworks generally process incoming events in isolation, initiating an LLM call for every alert. Under high-frequency alerts, such as DDoS or automated brute-force attacks, this isolated approach induces severe computational bottlenecks, queue timeouts, and redundant token usage, highlighting the need for stateful correlation prior to AI invocation.
 
